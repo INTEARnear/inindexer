@@ -84,7 +84,7 @@ impl IndexerStorage for RedbStorage {
             .iter()
             .map(|tree| {
                 (
-                    tree.transaction.transaction.hash.0,
+                    tree.transaction.outcome.execution_outcome.id.0,
                     serde_json::to_vec(tree).expect("Transaction trees are serializable"),
                 )
             })

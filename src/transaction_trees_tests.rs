@@ -41,7 +41,8 @@ impl Indexer for TreeIndexer {
         self.heights.push(height);
         for chunk in block.shards.iter().filter_map(|shard| shard.chunk.as_ref()) {
             for transaction in chunk.transactions.iter() {
-                self.started.insert(transaction.transaction.hash, height);
+                self.started
+                    .insert(transaction.outcome.execution_outcome.id, height);
             }
         }
         Ok(())
@@ -54,7 +55,10 @@ impl Indexer for TreeIndexer {
         block: &StreamerMessage,
     ) -> Result<(), Self::Error> {
         let receipt_id = receipt.receipt.receipt_id;
-        assert_eq!(transaction.transaction.transaction.hash, receipt.tx_hash);
+        assert_eq!(
+            transaction.transaction.outcome.execution_outcome.id,
+            receipt.tx_hash
+        );
         assert_eq!(
             transaction.receipt(&receipt_id).unwrap().block_height,
             block.block.header.height
@@ -86,7 +90,7 @@ impl Indexer for TreeIndexer {
         transaction: &TransactionTree,
         block: &StreamerMessage,
     ) -> Result<(), Self::Error> {
-        let hash = transaction.transaction.transaction.hash;
+        let hash = transaction.transaction.outcome.execution_outcome.id;
         assert!(transaction.is_complete());
         assert!(self.finished.insert(hash), "{hash} processed twice");
         self.log.push((

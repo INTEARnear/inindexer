@@ -21,7 +21,9 @@ impl Indexer for WatcherIndexer {
         _block: &StreamerMessage,
     ) -> Result<(), Self::Error> {
         // Note: this is a simple example, which doesn't handle DELEGATE actions
-        let transaction = &transaction.transaction.transaction;
+        let Some(transaction) = transaction.transaction.transaction.as_signed() else {
+            return Ok(());
+        };
         if transaction.signer_id == self.tracked_account {
             log::info!(
                 "Found transaction: https://pikespeak.ai/transaction-viewer/{}",
