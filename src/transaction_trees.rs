@@ -112,7 +112,7 @@ impl TransactionTreeStore {
             trees: saved
                 .trees
                 .into_iter()
-                .map(|tree| (tree.transaction.transaction.hash, tree))
+                .map(|tree| (tree.transaction.outcome.execution_outcome.id, tree))
                 .collect(),
             changed: Vec::new(),
             finished: Vec::new(),
@@ -152,7 +152,7 @@ impl TransactionTreeStore {
             .filter_map(|shard| shard.chunk.as_ref())
             .flat_map(|chunk| chunk.transactions.iter())
         {
-            let hash = transaction.transaction.hash;
+            let hash = transaction.outcome.execution_outcome.id;
             self.trees.insert(
                 hash,
                 TransactionTree {
